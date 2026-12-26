@@ -1,6 +1,7 @@
 # 🚀 Real-Time Chat Platform
 
 **LIVE Link** https://real-time-chat-platform-three.vercel.app/chats
+---
 A modern **full-stack real-time chat application** built using the **MERN Stack**, **Socket.IO**, **JWT Authentication**, **MongoDB Atlas**, **Docker**, and **Cloudinary**. The application enables secure one-to-one and group messaging with real-time updates, file sharing, notifications, online presence, and a responsive user interface.
 
 ---
