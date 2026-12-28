@@ -1,4 +1,3 @@
-import ChatAssist from "./ChatAssist";
 import { FormControl } from "@chakra-ui/form-control";
 import { Input } from "@chakra-ui/input";
 import { Avatar, AvatarBadge } from "@chakra-ui/avatar";
@@ -344,9 +343,6 @@ useEffect(() => {
               )}
             </Box>
 
-            {!loading && <ChatAssist draft={newMessage} replaceDraft={text=>{setNewMessage(text);inputRef.current?.focus()}} key={selectedChat._id} chatId={selectedChat._id}
-              messages={messages} token={user.token}
-              onPick={reply=>{setNewMessage(draft=>draft ? draft+" "+reply : reply);inputRef.current?.focus()}} />}
             <FormControl
               id="first-name"
               isRequired
