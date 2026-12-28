@@ -353,7 +353,6 @@ useEffect(() => {
             </Box>
 
             <FormControl
-              onKeyDown={sendMessage}
               id="first-name"
               isRequired
             >
