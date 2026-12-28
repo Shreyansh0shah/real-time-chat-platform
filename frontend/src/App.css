@@ -462,3 +462,12 @@
     margin: 0;
   }
 }
+.assist{flex:none;margin-bottom:8px;font-size:13px}
+.assistBar{display:flex;gap:6px}
+.assist button{padding:6px 10px;border-radius:15px;background:var(--raised);color:#eef0f6;text-align:left;overflow-wrap:anywhere}
+.assistBar button:first-child,.assistBar [aria-pressed=true],.assistBody button:hover{color:var(--lime)}
+.assistBar button:last-child:nth-child(3){margin-left:auto}
+.assistBody{margin-top:6px;padding:10px;background:var(--field);border-radius:12px;max-height:22vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.assistBody small{display:block;margin-bottom:5px}
+.assistBody button{margin:5px 5px 0 0}
+.assist button:disabled{opacity:.6}
