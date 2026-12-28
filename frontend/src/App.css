@@ -1,22 +1,464 @@
-@import url("https://fonts.googleapis.com/css2?family=Work+Sans:wght@300&display=swap");
-
-.App {
+:root {
+  --lime: #caf16a;
+  --panel: #15161c;
+  --raised: #20232e;
+  --dim: #a2a9bc;
+  --edge: #292b36;
+  --field: #101117;
+}
+.App,
+.chakra-modal__content.finder {
+  font-family: Inter, -apple-system, BlinkMacSystemFont, "Helvetica Neue",
+    sans-serif;
+  color: #f6f7fc;
+  background: #0b0c10;
   min-height: 100vh;
+}
+.welcome {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  position: relative;
+  padding: 30px 16px;
+}
+.welcome section {
+  width: min(100%, 456px);
+  z-index: 1;
+}
+.brand,
+.tools,
+.actions,
+.actions > div,
+.query,
+.composer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand {
+  justify-content: center;
+  margin-bottom: 30px;
+  font-size: 18px;
+  letter-spacing: -0.6px;
+}
+.brand svg {
+  width: 40px;
+  height: 40px;
+  padding: 11px;
+  border-radius: 12px;
+  color: #14151a;
+  background: var(--lime);
+}
+.auth,
+.workspace > *,
+.chakra-modal__content.finder {
+  background: var(--panel) !important;
+  border: 1px solid #242630 !important;
+  border-radius: 24px !important;
+  padding: clamp(22px, 2.8vw, 40px);
+}
+.auth h1,
+.tools h1,
+.person h2 {
+  font-weight: 700;
+  letter-spacing: -1px;
+  line-height: 1.25;
+}
+.auth h1 {
+  font-size: 34px;
+}
+.auth p,
+.sample,
+.workspace small,
+.finder small,
+.finder .result p + p {
+  color: var(--dim);
+}
+.auth p {
+  margin: 4px 0 22px;
+  font-size: 15px;
+}
+.switch {
+  display: flex;
+  padding: 5px;
+  background: var(--field);
+  border-radius: 15px;
+  margin-bottom: 20px;
+}
+.switch button {
+  flex: 1;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--dim);
+  padding: 10px;
+  border-radius: 11px;
+}
+.switch [aria-pressed="true"] {
+  background: var(--raised);
+  color: white;
+}
+.auth label {
+  font-size: 14px;
+  margin-bottom: 6px;
+}
+.auth .chakra-form__required-indicator {
+  display: none;
+}
+.App input:not([type="file"]),
+.finder .query {
+  background: var(--field);
+  height: 48px;
+  border: 1px solid var(--edge);
+  border-radius: 15px;
+  color: white;
+}
+.App input:focus,
+.finder .query:focus-within,
+.composer:focus-within {
+  outline: 1px solid var(--lime);
+  box-shadow: none;
+}
+.App .chakra-input__right-element,
+.App .chakra-input__left-element {
+  height: 48px;
+}
+.auth button.chakra-button,
+.tools button,
+.chatHead button,
+.composer button,
+.App button.filter {
+  background: var(--raised);
+  color: white;
+  border: none;
+  border-radius: 10px;
+}
+.auth .chakra-stack > button.chakra-button,
+.App button.lime,
+.sample span + span {
+  background: var(--lime);
+  color: #101116;
+}
+.auth .chakra-stack > button.chakra-button {
+  height: 52px;
+  border-radius: 14px;
+  margin-top: 24px !important;
+}
+.auth .chakra-form-control + .chakra-form-control {
+  margin-top: 16px;
+}
+.sample {
+  position: absolute;
+  display: grid;
+  gap: 36px;
+  pointer-events: none;
+}
+.first {
+  top: 19%;
+  left: 7.5%;
+}
+.last {
+  bottom: 14%;
+  right: 5%;
+}
+.sample span {
+  background: var(--raised);
+  padding: 13px 21px;
+  border-radius: 22px 22px 22px 5px;
+  width: max-content;
+}
+.sample span + span {
+  margin-left: 58px;
+  border-radius: 22px 22px 5px 22px;
+  font-weight: 600;
+}
+.workspace {
+  display: flex;
+  height: 100vh;
+  height: 100dvh;
+  gap: 1.25vw;
+  padding: 1.25vw;
+}
+.workspace > * {
+  min-width: 0;
+  padding: clamp(12px, 1.4vw, 22px);
+}
+.workspace > :first-child {
+  width: 27%;
+  min-width: 310px;
+}
+.workspace > :nth-child(2) {
+  flex: 1;
+  padding: 0;
+}
+.tools {
+  margin: 2px 0 16px;
+  gap: 6px;
+}
+.tools h1 {
+  font-size: clamp(20px, 1.8vw, 28px);
+  margin-right: auto;
+}
+.actions,
+.actions > div {
+  gap: 2px;
+}
+.actions button:not([role="menuitem"]) {
+  background: transparent;
+  padding: 0;
+  min-width: 28px;
+}
+.actions .chakra-avatar {
+  width: 26px;
+  height: 26px;
+  font-size: 11px;
+}
+.actions [role="menu"] {
+  background: var(--raised);
+  border-color: var(--edge);
+  color: white;
+}
+.actions [role="menuitem"]:focus {
+  background: var(--panel);
+}
+.App button.lime {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+.App button.filter {
+  border-radius: 24px;
+  color: #eef0f6;
+  margin-top: 14px;
+}
+.App button.filter[aria-pressed="true"] {
+  background: white;
+  color: #15161c;
+}
+.App .thread,
+.finder .result {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: transparent;
+  color: white;
+  text-align: left;
+  padding: 12px;
+  border-radius: 16px;
   width: 100%;
-  background-image: url("./background.png");
-  background-position: center;
-  background-size: cover;
 }
-
-::-webkit-scrollbar {
-  width: 0px;
+.thread > div:nth-child(2),
+.result > div:nth-child(2) {
+  min-width: 0;
+  flex: 1;
 }
-
-::-webkit-scrollbar-thumb {
-  background: rgba(136, 136, 136, 0.281);
+.thread b,
+.thread small,
+.result p {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-
-/* Handle on hover */
-::-webkit-scrollbar-thumb:hover {
-  background: #555;
+.thread > div:last-child {
+  text-align: right;
+  align-self: flex-start;
+  font-size: 13px;
+}
+.App .thread[aria-pressed="true"],
+.App .thread:hover,
+.finder .result:hover,
+.finder .result:first-of-type {
+  background: var(--raised);
+}
+.App button:hover {
+  filter: brightness(1.12);
+}
+.person {
+  width: 21%;
+  text-align: center;
+  padding-top: 32px;
+}
+.person .chakra-avatar,
+.chatHead .chakra-avatar {
+  background: #773bee;
+  color: white;
+}
+.person h2 {
+  font-size: 21px;
+  margin-top: 16px;
+  overflow-wrap: anywhere;
+}
+.person > div:last-child {
+  background: var(--field);
+  border-radius: 16px;
+  text-align: left;
+  padding: 16px;
+  margin-top: 24px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+}
+.workspace .chatHead {
+  display: flex;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--edge);
+  gap: 10px;
+  font: inherit;
+  font-size: 18px;
+}
+.chatHead .chakra-avatar {
+  width: 46px;
+  height: 46px;
+}
+.workspace .conversation,
+.conversation > div:first-child,
+.conversation .chakra-form-control > div {
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  min-height: 0;
+}
+.workspace .conversation {
+  padding: 20px;
+  flex: 1;
+}
+.conversation .messages {
+  flex: 1;
+  min-height: 0;
+}
+.composer {
+  background: var(--field);
+  border: 1px solid var(--edge);
+  padding: 8px;
+  border-radius: 34px;
+}
+.App .composer textarea {
+  height: 42px;
+  min-height: 42px;
+  padding: 10px 4px;
+  resize: none;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  color: white;
+}
+.App .composer button {
+  margin: 0;
+  border-radius: 50%;
+  font-size: 19px;
+}
+.chakra-modal__content.finder {
+  width: min(92vw, 670px);
+  min-height: 0;
+  max-height: 80vh;
+  padding: 20px;
+}
+.finder .chakra-modal__body {
+  padding: 0;
+  overflow: auto;
+}
+.finder .query {
+  padding: 0 14px;
+  color: var(--dim);
+  margin-bottom: 10px;
+}
+.query button {
+  font-size: 12px;
+  border: 1px solid var(--edge);
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.finder .result {
+  margin: 2px 0;
+}
+.finder .result .chakra-avatar {
+  width: 44px;
+  height: 44px;
+}
+.finder .result p:first-child {
+  font-weight: 600;
+}
+@media (max-width: 1100px) {
+  .sample,
+  .person {
+    display: none;
+  }
+}
+@media (max-width: 767px) {
+  .workspace {
+    padding: 6px;
+  }
+  .workspace > :first-child {
+    width: 100%;
+    min-width: 0;
+  }
+  .workspace .conversation {
+    padding: 10px;
+  }
+  .workspace .chatHead {
+    padding: 12px;
+  }
+  .composer {
+    gap: 4px;
+    padding: 4px;
+  }
+  .composer textarea {
+    min-width: 0;
+  }
+  .auth h1 {
+    font-size: 28px;
+  }
+  .brand {
+    margin-bottom: 18px;
+  }
+  .actions .chakra-icon {
+    max-width: 20px;
+  }
+}
+.workspace .conversation .chakra-form-control {
+  flex-shrink: 0;
+}
+.workspace .chatHead {
+  flex-shrink: 0;
+}
+.workspace .chatHead p {
+  overflow-wrap: anywhere;
+}
+.actions [role="menuitem"] {
+  border-radius: 0;
+  background: transparent;
+}
+.actions [role="menuitem"]:hover {
+  background: var(--field);
+}
+.App input::placeholder,
+.App textarea::placeholder,
+.finder input::placeholder {
+  color: #929bb0;
+}
+@media (max-width: 380px) {
+  .tools {
+    gap: 3px;
+  }
+  .tools h1 {
+    font-size: 18px;
+  }
+  .tools .lime {
+    min-width: 32px !important;
+    width: 32px !important;
+    height: 32px !important;
+  }
+  .actions button {
+    margin: 0 !important;
+  }
+  .workspace .tools .chakra-icon {
+    margin: 0;
+  }
 }

@@ -1,7 +1,7 @@
 import { Button } from "@chakra-ui/button";
 import { useDisclosure } from "@chakra-ui/hooks";
 import { Input } from "@chakra-ui/input";
-import { Box, Text } from "@chakra-ui/layout";
+import { Text } from "@chakra-ui/layout";
 import {
   Menu,
   MenuButton,
@@ -10,11 +10,6 @@ import {
   MenuList,
 } from "@chakra-ui/menu";
 import {
-  Drawer,
-  DrawerBody,
-  DrawerContent,
-  DrawerHeader,
-  DrawerOverlay,
   Modal,
   ModalOverlay,
   ModalContent,
@@ -23,8 +18,8 @@ import {
   ModalBody,
   ModalCloseButton,
 } from "@chakra-ui/modal";
-import { Tooltip } from "@chakra-ui/tooltip";
-import { BellIcon, ChevronDownIcon } from "@chakra-ui/icons";
+
+import { BellIcon, SearchIcon } from "@chakra-ui/icons";
 import { Avatar } from "@chakra-ui/avatar";
 import { useHistory } from "react-router-dom";
 import { useState, useEffect } from "react";
@@ -105,8 +100,6 @@ function SideDrawer() {
     }
   };
 
-
-
   useEffect(() => {
     if (isOpen) {
       const fetchAllUsers = async () => {
@@ -180,7 +173,8 @@ function SideDrawer() {
       };
       const { data } = await axios.post(`/api/chat`, { userId }, config);
 
-      if (!chats.find((c) => c._id === data._id)) setChats([data, ...chats]);
+      if (!(chats || []).find((c) => c._id === data._id))
+        setChats([data, ...(chats || [])]);
       setSelectedChat(data);
       setLoadingChat(false);
       onClose();
@@ -198,97 +192,84 @@ function SideDrawer() {
 
   return (
     <>
-      <Box
-        d="flex"
-        justifyContent="space-between"
-        alignItems="center"
-        bg="white"
-        w="100%"
-        p="5px 10px 5px 10px"
-        borderWidth="5px"
-      >
-        <Tooltip label="Search Users to chat" hasArrow placement="bottom-end">
-          <Button variant="ghost" onClick={onOpen}>
-            <i className="fas fa-search"></i>
-            <Text d={{ base: "none", md: "flex" }} px={4}>
-              Search User
-            </Text>
-          </Button>
-        </Tooltip>
-        <Text fontSize="2xl" fontFamily="Work sans">
-          Real Time Chat
-        </Text>
-        <div>
-          <Menu>
-            <MenuButton p={1}>
-              <NotificationBadge
-                count={notification.length}
-                effect={Effect.SCALE}
-              />
-              <BellIcon fontSize="2xl" m={1} />
-            </MenuButton>
-            <MenuList pl={2}>
-              {!notification.length && "No New Messages"}
-              {notification.map((notif) => (
-                <MenuItem
-                  key={notif._id}
-                  onClick={() => {
-                    setSelectedChat(notif.chat);
-                    setNotification(notification.filter((n) => n !== notif));
-                  }}
-                >
-                  {notif.chat.isGroupChat
-                    ? `New Message in ${notif.chat.chatName}`
-                    : `New Message from ${getSender(user, notif.chat.users)}`}
-                </MenuItem>
-              ))}
-            </MenuList>
-          </Menu>
-          <Menu>
-            <MenuButton as={Button} bg="white" rightIcon={<ChevronDownIcon />}>
-              <Avatar
-                size="sm"
-                cursor="pointer"
-                name={user.name}
-                src={
-                  user.pic ===
-                    "https://icon-library.com/images/anonymous-avatar-icon/anonymous-avatar-icon-25.jpg"
-                    ? ""
-                    : user.pic
-                }
-              />
-            </MenuButton>
-            <MenuList>
-              <ProfileModal user={user}>
-                <MenuItem>My Profile</MenuItem>{" "}
-              </ProfileModal>
-              <MenuDivider />
-              <MenuDivider />
-              <MenuItem onClick={onOpenLogout}>Logout</MenuItem>
-            </MenuList>
-          </Menu>
-        </div>
-      </Box>
-
-      <Drawer placement="left" onClose={onClose} isOpen={isOpen}>
-        <DrawerOverlay />
-        <DrawerContent>
-          <DrawerHeader borderBottomWidth="1px">Search Users</DrawerHeader>
-          <DrawerBody>
-            <Box d="flex" pb={2}>
+      <div className="actions">
+        <Button aria-label="Search users" title="Search users" onClick={onOpen}>
+          <SearchIcon />
+        </Button>
+        <Menu>
+          <MenuButton aria-label="Notifications" p={1}>
+            <NotificationBadge
+              count={notification.length}
+              effect={Effect.SCALE}
+            />
+            <BellIcon fontSize="2xl" m={1} />
+          </MenuButton>
+          <MenuList pl={2}>
+            {!notification.length && "No New Messages"}
+            {notification.map((notif) => (
+              <MenuItem
+                key={notif._id}
+                onClick={() => {
+                  setSelectedChat(notif.chat);
+                  setNotification(notification.filter((n) => n !== notif));
+                }}
+              >
+                {notif.chat.isGroupChat
+                  ? `New Message in ${notif.chat.chatName}`
+                  : `New Message from ${getSender(user, notif.chat.users)}`}
+              </MenuItem>
+            ))}
+          </MenuList>
+        </Menu>
+        <Menu>
+          <MenuButton as={Button} bg="white" aria-label="Account">
+            <Avatar
+              size="sm"
+              cursor="pointer"
+              name={user.name}
+              src={
+                user.pic ===
+                "https://icon-library.com/images/anonymous-avatar-icon/anonymous-avatar-icon-25.jpg"
+                  ? ""
+                  : user.pic
+              }
+            />
+          </MenuButton>
+          <MenuList>
+            <ProfileModal user={user}>
+              <MenuItem>My Profile</MenuItem>{" "}
+            </ProfileModal>
+            <MenuDivider />
+            <MenuDivider />
+            <MenuItem onClick={onOpenLogout}>Logout</MenuItem>
+          </MenuList>
+        </Menu>
+      </div>
+      <Modal isCentered onClose={onClose} isOpen={isOpen}>
+        <ModalOverlay bg="blackAlpha.700" />
+        <ModalContent className="finder" aria-label="Search users">
+          <ModalBody>
+            <div className="query">
+              <SearchIcon />
               <Input
-                placeholder="Search by name or email"
-                mr={2}
+                autoFocus
+                variant="unstyled"
+                placeholder="Search users by name or email"
                 value={search}
                 onChange={(e) => handleLiveSearch(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") handleSearch();
+                }}
               />
-              <Button onClick={handleSearch}>Go</Button>
-            </Box>
+              <button onClick={onClose}>Esc</button>
+            </div>
+            <small>USERS</small>
             {loading ? (
               <ChatLoading />
             ) : (
               searchResult?.map((user) => (
                 <UserListItem
+                  messageAction
                   key={user._id}
                   user={user}
                   handleFunction={() => accessChat(user._id)}
@@ -296,9 +277,9 @@ function SideDrawer() {
               ))
             )}
             {loadingChat && <Spinner ml="auto" d="flex" />}
-          </DrawerBody>
-        </DrawerContent>
-      </Drawer>
+          </ModalBody>
+        </ModalContent>
+      </Modal>
 
       {/* Logout Confirmation Modal */}
       <Modal isOpen={isOpenLogout} onClose={onCloseLogout} isCentered>

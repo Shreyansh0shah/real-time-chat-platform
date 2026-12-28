@@ -28,9 +28,6 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
   const [socketConnected, setSocketConnected] = useState(false);
   const [typing, setTyping] = useState(false);
   const [istyping, setIsTyping] = useState(false);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [searchCount, setSearchCount] = useState(0);
-  const [searchTargetId, setSearchTargetId] = useState(null);
   const [showEmojiPicker, setShowEmojiPicker] = useState(false);
   const [selection, setSelection] = useState({ start: 0, end: 0 });
   const inputRef = useRef(null);
@@ -45,7 +42,7 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
       preserveAspectRatio: "xMidYMid slice",
     },
   };
-  const { selectedChat, setSelectedChat, user, notification, setNotification, setUnreadCounts, setOnlineUsers, isUserOnline } =
+  const { selectedChat, setSelectedChat, user, notification, setNotification, setUnreadCounts, isUserOnline } =
     ChatState();
 
   const otherUser = selectedChat && !selectedChat.isGroupChat && user
@@ -53,10 +50,8 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
     : null;
   const shellBg = useColorModeValue("slate.50", "slate.950");
   const panelBg = useColorModeValue("white", "slate.900");
-  const inputBg = useColorModeValue("gray.100", "slate.800");
   const borderColor = useColorModeValue("gray.200", "slate.700");
   const formBg = useColorModeValue("gray.50", "slate.800");
-  const headerText = useColorModeValue("slate.900", "slate.100");
 
   const fetchMessages = async () => {
     if (!selectedChat) return;
@@ -91,7 +86,7 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
   };
 
   const sendMessage = async (event) => {
-    if (event.key === "Enter" && newMessage) {
+    if (event.key === "Enter" && newMessage.trim() && !event.repeat && !event.nativeEvent?.isComposing) {
       socket.emit("stop typing", selectedChat._id);
       try {
         const config = {
@@ -199,9 +194,6 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
   }, [user]);
 
   useEffect(() => {
-    setSearchTerm("");
-    setSearchCount(0);
-    setSearchTargetId(null);
 
     fetchMessages();
 
@@ -255,14 +247,13 @@ useEffect(() => {
   return () => {
     socket.off("message recieved", handleMessageReceived);
   };
-}, [notification, fetchAgain, setUnreadCounts]);
+}, [notification, fetchAgain, setUnreadCounts, setFetchAgain, setNotification]);
 
   return (
     <>
       {selectedChat ? (
         <>
-          <Text
-            fontSize={{ base: "28px", md: "30px" }}
+          <Box className="chatHead"
             pb={3}
             px={2}
             w="100%"
@@ -278,7 +269,7 @@ useEffect(() => {
             />
             {messages &&
               (!selectedChat.isGroupChat ? (
-                <Flex alignItems="center" gap={3}>
+                <Flex flex="1" alignItems="center" gap={3}>
                   <Avatar
                     size="sm"
                     name={otherUser?.name}
@@ -321,8 +312,8 @@ useEffect(() => {
                   />
                 </>
               ))}
-          </Text>
-          <Box
+          </Box>
+          <Box className="conversation"
             d="flex"
             flexDir="column"
             justifyContent="space-between"
@@ -372,7 +363,7 @@ useEffect(() => {
                   />
                 </Box>
               ) : null}
-              <Box d="flex" alignItems="center" gap={2}>
+              <Box className="composer" d="flex" alignItems="center" gap={2}>
                 <Input
                   type="file"
                   p={1.5}
@@ -450,7 +441,7 @@ useEffect(() => {
                   onClick={() => setShowEmojiPicker((prev) => !prev)}
                   mr={2}
                 >
-                  😀
+                  ☺
                 </Button>
                 <Textarea
                   ref={inputRef}
@@ -459,7 +450,7 @@ useEffect(() => {
                   maxH="40"
                   variant="filled"
                   bg="gray.100"
-                  placeholder="Enter a message.."
+                  placeholder="Write a message"
                   value={newMessage}
                   onChange={typingHandler}
                   onSelect={updateSelection}
@@ -472,6 +463,9 @@ useEffect(() => {
                     }
                   }}
                 />
+                <button className="lime send" aria-label="Send message" disabled={!newMessage.trim()} onClick={()=>sendMessage({key:"Enter"})}>
+                  <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.7" fill="none"><path d="M21 3 14 21 10 14 3 10Z M10 14 21 3"/></svg>
+                </button>
               </Box>
               {showEmojiPicker && (
                 <Box position="relative" mt={2} zIndex={10}>
@@ -491,10 +485,10 @@ useEffect(() => {
           justifyContent="center"
           h="100%"
           flexDir="column"
-          bg="gray.50"
+          bg="transparent"
           borderRadius="lg"
           borderWidth="1px"
-          borderColor="gray.200"
+          borderColor="transparent"
           shadow="sm"
           p={8}
           textAlign="center"

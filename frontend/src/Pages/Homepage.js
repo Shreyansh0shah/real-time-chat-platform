@@ -1,61 +1,51 @@
-import {
-  Box,
-  Container,
-  Tab,
-  TabList,
-  TabPanel,
-  TabPanels,
-  Tabs,
-  Text,
-} from "@chakra-ui/react";
-import { useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useHistory } from "react-router";
+import { ChatIcon } from "@chakra-ui/icons";
 import Login from "../components/Authentication/Login";
 import Signup from "../components/Authentication/Signup";
 
-function Homepage() {
+export default function Homepage() {
   const history = useHistory();
-
+  const [signup, toggle] = useState(false);
   useEffect(() => {
-    const user = JSON.parse(localStorage.getItem("userInfo"));
-
-    if (user) history.push("/chats");
+    if (localStorage.getItem("userInfo")) history.push("/chats");
   }, [history]);
-
   return (
-    <Container maxW="xl" centerContent>
-      <Box
-        d="flex"
-        justifyContent="center"
-        p={3}
-        bg="white"
-        w="100%"
-        m="40px 0 15px 0"
-        borderRadius="lg"
-        borderWidth="1px"
-      >
-        <Text fontSize="4xl" fontFamily="Work sans">
+    <main className="welcome">
+      <div className="sample first" aria-hidden="true">
+        <span>Are you free for a call?</span>
+        <span>Give me five minutes</span>
+      </div>
+      <section>
+        <strong className="brand">
+          <ChatIcon />
           Real Time Chat
-        </Text>
-      </Box>
-      <Box bg="white" w="100%" p={4} borderRadius="lg" borderWidth="1px">
-        <Tabs isFitted variant="soft-rounded">
-          <TabList mb="1em">
-            <Tab>Login</Tab>
-            <Tab>Sign Up</Tab>
-          </TabList>
-          <TabPanels>
-            <TabPanel>
-              <Login />
-            </TabPanel>
-            <TabPanel>
-              <Signup />
-            </TabPanel>
-          </TabPanels>
-        </Tabs>
-      </Box>
-    </Container>
+        </strong>
+        <div className="auth">
+          <h1>{signup ? "Create account" : "Welcome back"}</h1>
+          <p>
+            {signup
+              ? "Sign up to start chatting."
+              : "Sign in to pick up your conversations."}
+          </p>
+          <div className="switch">
+            {["Login", "Sign Up"].map((label, i) => (
+              <button
+                key={label}
+                aria-pressed={signup === !!i}
+                onClick={() => toggle(!!i)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          {signup ? <Signup /> : <Login />}
+        </div>
+      </section>
+      <div className="sample last" aria-hidden="true">
+        <span>Sent you the file</span>
+        <span>Got it, thanks</span>
+      </div>
+    </main>
   );
 }
-
-export default Homepage;

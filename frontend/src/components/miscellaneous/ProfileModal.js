@@ -11,7 +11,6 @@ import {
   useDisclosure,
   IconButton,
   Text,
-  Image,
   Avatar,
   Input,
 } from "@chakra-ui/react";

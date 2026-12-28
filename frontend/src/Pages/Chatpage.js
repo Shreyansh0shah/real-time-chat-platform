@@ -1,40 +1,40 @@
-import { Box, Flex, Text } from "@chakra-ui/layout";
-import { useColorModeValue } from "@chakra-ui/react";
 import { useState } from "react";
+import { Avatar } from "@chakra-ui/react";
 import Chatbox from "../components/Chatbox";
 import MyChats from "../components/MyChats";
-import SideDrawer from "../components/miscellaneous/SideDrawer";
 import { ChatState } from "../Context/ChatProvider";
+import { getSenderFull } from "../config/ChatLogics";
 
-const Chatpage = () => {
+export default function Chatpage() {
   const [fetchAgain, setFetchAgain] = useState(false);
-  const { user } = ChatState();
-  const bg = useColorModeValue("slate.50", "slate.950");
-  const panelBg = useColorModeValue("white", "slate.900");
-  const borderColor = useColorModeValue("gray.200", "gray.700");
-
+  const { user, selectedChat, isUserOnline } = ChatState();
+  if (!user) return null;
+  const person =
+    selectedChat &&
+    !selectedChat.isGroupChat &&
+    getSenderFull(user, selectedChat.users);
   return (
-  <div style={{ width: "100%" }}>
-    {user && <SideDrawer />}
-
-    <Box
-      display="flex"
-      justifyContent="space-between"
-      w="100%"
-      h="91.5vh"
-      p="10px"
-    >
-      {user && <MyChats fetchAgain={fetchAgain} />}
-
-      {user && (
-        <Chatbox
-          fetchAgain={fetchAgain}
-          setFetchAgain={setFetchAgain}
-        />
+    <main className="workspace">
+      <MyChats fetchAgain={fetchAgain} />
+      <Chatbox fetchAgain={fetchAgain} setFetchAgain={setFetchAgain} />
+      {person && (
+        <aside className="person">
+          <Avatar
+            size="xl"
+            name={person.name}
+            src={person.pic?.includes("anonymous-avatar") ? "" : person.pic}
+          />
+          <h2>{person.name}</h2>
+          <small>{isUserOnline(person._id) ? "Online" : "Offline"}</small>
+          {person.email && (
+            <div>
+              <small>EMAIL</small>
+              <br />
+              {person.email}
+            </div>
+          )}
+        </aside>
       )}
-    </Box>
-  </div>
-);
-};
-
-export default Chatpage;
+    </main>
+  );
+}

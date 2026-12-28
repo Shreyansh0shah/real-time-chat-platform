@@ -85,7 +85,9 @@ const ScrollableChat = ({ messages, searchTerm, searchTargetId }) => {
                   id={isMatch ? `match-${m._id}` : undefined}
                   style={{
                     backgroundColor:
-                      m.sender._id === user._id ? "#BEE3F8" : "#B9F5D0",
+                      m.sender._id === user._id ? "var(--lime)" : "var(--raised)",
+                    color: m.sender._id === user._id ? "#101116" : "white",
+                    overflowWrap:"anywhere",
                     marginLeft: isSameSenderMargin(messages, m, i, user._id),
                     marginTop: isSameUser(messages, m, i, user._id) ? 3 : 10,
                     borderRadius: "20px",
@@ -117,7 +119,7 @@ const ScrollableChat = ({ messages, searchTerm, searchTargetId }) => {
                     <span>{highlightText(m.content)}</span>
                   )}
 
-                  <Text fontSize="xs" color="gray.500" mt={2}>
+                  <Text fontSize="xs" alignSelf="end" color="inherit" opacity={0.72} mt={1}>
                     {formatMessageTime(m.createdAt)}
                   </Text>
                 </span>

@@ -1,13 +1,25 @@
+import SideDrawer from "./miscellaneous/SideDrawer";
 import { AddIcon, SearchIcon } from "@chakra-ui/icons";
-import { Avatar, AvatarBadge } from "@chakra-ui/avatar";
-import { Box, Flex, Stack, Text } from "@chakra-ui/layout";
+import { Avatar } from "@chakra-ui/avatar";
+import { Box, Flex, Stack } from "@chakra-ui/layout";
 import { useToast } from "@chakra-ui/toast";
 import axios from "axios";
 import { useEffect, useMemo, useState } from "react";
-import { formatChatTimestamp, getSender, getSenderFull } from "../config/ChatLogics";
+import {
+  formatChatTimestamp,
+  getSender,
+  getSenderFull,
+} from "../config/ChatLogics";
 import ChatLoading from "./ChatLoading";
 import GroupChatModal from "./miscellaneous/GroupChatModal";
-import { Badge, Button, Input, InputGroup, InputLeftElement, useColorModeValue } from "@chakra-ui/react";
+import {
+  Badge,
+  Button,
+  Input,
+  InputGroup,
+  InputLeftElement,
+  useColorModeValue,
+} from "@chakra-ui/react";
 import { ChatState } from "../Context/ChatProvider";
 
 const MyChats = ({ fetchAgain }) => {
@@ -15,18 +27,19 @@ const MyChats = ({ fetchAgain }) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [chatFilter, setChatFilter] = useState("All");
 
-  const { selectedChat, setSelectedChat, user, chats, setChats, notification, setNotification, unreadCounts, setUnreadCounts, isUserOnline } = ChatState();
+  const {
+    selectedChat,
+    setSelectedChat,
+    user,
+    chats,
+    setChats,
+    unreadCounts,
+    setUnreadCounts,
+  } = ChatState();
   const bg = useColorModeValue("white", "slate.900");
   const cardBg = useColorModeValue("slate.50", "slate.800");
-  const textColor = useColorModeValue("slate.800", "slate.100");
-  const borderColor = useColorModeValue("gray.200", "gray.700");
-  const subTextColor = useColorModeValue("gray.600", "gray.400");
-  const selectedBg = useColorModeValue("slate.100", "slate.800");
-  const selectedBorderColor = useColorModeValue("teal.400", "teal.300");
-  const hoverBg = useColorModeValue("gray.100", "slate.800");
-  const statusTextColor = useColorModeValue("gray.500", "gray.400");
-  const timestampColor = useColorModeValue("gray.500", "gray.400");
 
+  const borderColor = useColorModeValue("gray.200", "gray.700");
   const filteredChats = useMemo(() => {
     if (!chats) return [];
     return chats
@@ -90,32 +103,21 @@ const MyChats = ({ fetchAgain }) => {
       borderColor={borderColor}
       shadow="sm"
     >
-      <Box
-        pb={4}
-        px={4}
-        display="flex"
-        flexDir="column"
-        w="100%"
-        gap={4}
-      >
-        <Flex alignItems="center" justifyContent="space-between" gap={3}>
-          <Box>
-            <Text fontSize={{ base: "2xl", md: "3xl" }} fontWeight="semibold" color={textColor}>
-              Chats
-            </Text>
-            {/* <Text fontSize="sm" color={subTextColor}> 
-              Search conversations and stay organized 
-            </Text> */}
-          </Box>
+      <Box pb={4}>
+        <div className="tools">
+          <h1>Messages</h1>
+          <SideDrawer />
           <GroupChatModal>
-            <Button size="sm" rightIcon={<AddIcon />}>
-              New Group
+            <Button aria-label="New group" title="New group" className="lime">
+              <AddIcon />
             </Button>
           </GroupChatModal>
-        </Flex>
-
+        </div>
         <InputGroup>
-          <InputLeftElement pointerEvents="none" children={<SearchIcon color="gray.400" />} />
+          <InputLeftElement
+            pointerEvents="none"
+            children={<SearchIcon color="gray.400" />}
+          />
           <Input
             variant="filled"
             bg={cardBg}
@@ -127,12 +129,14 @@ const MyChats = ({ fetchAgain }) => {
         </InputGroup>
 
         <Flex gap={2} wrap="wrap">
-          {['All', 'Unread', 'Groups'].map((filter) => (
+          {["All", "Unread", "Groups"].map((filter) => (
             <Button
               key={filter}
+              aria-pressed={filter === chatFilter}
+              className="filter"
               size="sm"
-              variant={chatFilter === filter ? 'solid' : 'outline'}
-              colorScheme={chatFilter === filter ? 'teal' : 'gray'}
+              variant={chatFilter === filter ? "solid" : "outline"}
+              colorScheme={chatFilter === filter ? "teal" : "gray"}
               onClick={() => setChatFilter(filter)}
             >
               {filter}
@@ -143,15 +147,15 @@ const MyChats = ({ fetchAgain }) => {
 
       <Box
         flex="1"
-        p={3}
-        bg={cardBg}
+        p={0}
+        bg="transparent"
         w="100%"
         borderRadius="2xl"
         overflowY="auto"
       >
         {chats ? (
-          <Stack spacing={3}>
-            {chats.map((chat, index) => {
+          <Stack spacing={1}>
+            {filteredChats.map((chat, index) => {
               const chatId = chat?._id ?? `chat-${index}`;
               const isSelected = selectedChat?._id === chat?._id;
               const latestContent = chat?.latestMessage?.content?.trim();
@@ -162,7 +166,7 @@ const MyChats = ({ fetchAgain }) => {
                 : "No messages yet";
               const latestTimestamp = chat?.latestMessage?.createdAt;
               const otherUser = !chat?.isGroupChat
-                ? getSenderFull(loggedUser, chat?.users)
+                ? getSenderFull(user, chat?.users)
                 : null;
               const unreadCount = unreadCounts?.[chat?._id] || 0;
 
@@ -176,65 +180,37 @@ const MyChats = ({ fetchAgain }) => {
                       [chat?._id]: 0,
                     }));
                   }}
-                  cursor="pointer"
-                  bg={isSelected ? selectedBg : bg}
-                  color={textColor}
-                  px={4}
-                  py={4}
-                  borderRadius="2xl"
-                  borderLeft={isSelected ? "4px solid" : "1px solid"}
-                  borderLeftColor={isSelected ? selectedBorderColor : "transparent"}
-                  borderWidth="1px"
-                  borderColor={isSelected ? selectedBorderColor : borderColor}
-                  _hover={{ bg: hoverBg }}
+                  as="button"
+                  className="thread"
+                  aria-pressed={isSelected}
                 >
-                  <Flex alignItems="center" gap={3} mb={2}>
-                    {!chat?.isGroupChat && (
-                      <Avatar
-                        size="sm"
-                        name={otherUser?.name}
-                        src={
-                          otherUser?.pic ===
-                          "https://icon-library.com/images/anonymous-avatar-icon/anonymous-avatar-icon-25.jpg"
-                            ? ""
-                            : otherUser?.pic
-                        }
-                      >
-                        <AvatarBadge
-                          boxSize="1em"
-                          bg={isUserOnline(otherUser?._id) ? "green.500" : "gray.400"}
-                        />
-                      </Avatar>
+                  <Avatar
+                    name={otherUser?.name || chat.chatName}
+                    bg={["#773bee", "#cbf36b", "#ff7185", "#38bdf8"][index % 4]}
+                    color={index % 4 === 0 ? "white" : "black"}
+                    src={
+                      otherUser?.pic?.includes("anonymous-avatar")
+                        ? ""
+                        : otherUser?.pic
+                    }
+                  />
+                  <div>
+                    <b>{chat.isGroupChat ? chat.chatName : otherUser?.name}</b>
+                    <small>
+                      {latestContent && chat.latestMessage.sender?.name
+                        ? chat.latestMessage.sender.name + ": "
+                        : ""}
+                      {latestMessageText}
+                    </small>
+                  </div>
+                  <div>
+                    <small>{formatChatTimestamp(latestTimestamp)}</small>
+                    {unreadCount > 0 && (
+                      <Badge rounded="full" bg="#cbf36b">
+                        {unreadCount}
+                      </Badge>
                     )}
-                    <Box flex="1">
-                      <Text fontWeight="semibold" color={textColor}>
-                        {!chat?.isGroupChat
-                          ? getSender(loggedUser, chat?.users)
-                          : chat?.chatName}
-                      </Text>
-                      <Text
-                        fontSize="xs"
-                        color={chat?.isGroupChat ? statusTextColor : isUserOnline(otherUser?._id) ? "green.400" : statusTextColor}
-                      >
-                        {chat?.isGroupChat ? "Group chat" : isUserOnline(otherUser?._id) ? "Online" : "Offline"}
-                      </Text>
-                    </Box>
-                    <Box textAlign="right">
-                      <Text fontSize="xs" color={timestampColor}>
-                        {formatChatTimestamp(latestTimestamp)}
-                      </Text>
-                      {unreadCount > 0 && (
-                        <Badge colorScheme="teal" borderRadius="full" px={2} mt={1}>
-                          {unreadCount}
-                        </Badge>
-                      )}
-                    </Box>
-                  </Flex>
-                  <Text fontSize="xs" color="gray.600">
-                    {chat?.latestMessage?.sender?.name && latestContent
-                      ? `${chat.latestMessage.sender.name} : ${latestMessageText}`
-                      : latestMessageText}
-                  </Text>
+                  </div>
                 </Box>
               );
             })}
