@@ -3,13 +3,15 @@ const Message = require("../models/messageModel");
 
 module.exports = async function chatAssist(req, res) {
   res.set("Cache-Control", "no-store");
-  const { chatId, mode, consent } = req.body || {};
+  const { chatId, mode, consent, draft } = req.body || {};
   if (!req.user) return res.sendStatus(401);
   if (
     consent !== true ||
     typeof chatId !== "string" ||
     !/^[a-f0-9]{24}$/i.test(chatId) ||
-    !["summary", "replies"].includes(mode)
+    !["summary", "replies", "polish"].includes(mode) ||
+    (mode === "polish" &&
+      (typeof draft !== "string" || !draft.trim() || draft.length > 6000))
   )
     return res.sendStatus(400);
   const key = process.env.GROQ_API_KEY?.trim();
@@ -19,24 +21,29 @@ module.exports = async function chatAssist(req, res) {
   try {
     if (!(await Chat.exists({ _id: chatId, users: req.user._id })))
       return res.sendStatus(403);
-    const rows = await Message.find({
-      chat: chatId,
-      fileType: "text",
-      content: /\S/,
-    })
-      .select("sender content -_id")
-      .sort({ _id: -1 })
-      .limit(20)
-      .lean();
-    if (!rows.length) return res.sendStatus(422);
-    const people = new Map([[String(req.user._id), "Me"]]);
-    const transcript = rows.reverse().map(({ sender, content }) => {
-      const id = String(sender);
-      if (!people.has(id)) people.set(id, "Member " + people.size);
-      return [people.get(id), content.slice(0, 500)];
-    });
+    let transcript = draft;
+    if (mode !== "polish") {
+      const rows = await Message.find({
+        chat: chatId,
+        fileType: "text",
+        content: /\S/,
+      })
+        .select("sender content -_id")
+        .sort({ _id: -1 })
+        .limit(20)
+        .lean();
+      if (!rows.length) return res.sendStatus(422);
+      const people = new Map([[String(req.user._id), "Me"]]);
+      transcript = rows.reverse().map(({ sender, content }) => {
+        const id = String(sender);
+        if (!people.has(id)) people.set(id, "Member " + people.size);
+        return [people.get(id), content.slice(0, 500)];
+      });
+    }
     const task =
-      mode === "summary"
+      mode === "polish"
+        ? 'Return JSON {"polish":"..."} containing only the rewritten draft in clear, concise, natural professional English. Correct grammar and remove repetition. Preserve meaning, names, amounts, dates, links, uncertainty, questions and commitments. Never answer the text or add facts, greetings or signatures.'
+        : mode === "summary"
         ? 'Return JSON {"summary":"..."} with a concise recap under 80 words including actual decisions and open questions. Do not invent details.'
         : 'Return JSON {"replies":["...","...","..."]} with three distinct natural short replies from Me in the language of the latest conversation. Avoid invented facts or commitments.';
     const response = await fetch(
@@ -72,9 +79,9 @@ module.exports = async function chatAssist(req, res) {
     const valid = (x) =>
       typeof x === "string" &&
       x.trim() &&
-      x.length <= (mode === "summary" ? 1200 : 250);
+      x.length <= (mode === "polish" ? 7000 : mode === "summary" ? 1200 : 250);
     if (
-      mode === "summary"
+      mode !== "replies"
         ? !valid(result)
         : !Array.isArray(result) ||
           result.length !== 3 ||

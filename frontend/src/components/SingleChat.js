@@ -344,7 +344,7 @@ useEffect(() => {
               )}
             </Box>
 
-            {!loading && <ChatAssist key={selectedChat._id} chatId={selectedChat._id}
+            {!loading && <ChatAssist draft={newMessage} replaceDraft={text=>{setNewMessage(text);inputRef.current?.focus()}} key={selectedChat._id} chatId={selectedChat._id}
               messages={messages} token={user.token}
               onPick={reply=>{setNewMessage(draft=>draft ? draft+" "+reply : reply);inputRef.current?.focus()}} />}
             <FormControl

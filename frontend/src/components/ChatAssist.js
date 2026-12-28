@@ -34,11 +34,21 @@ function localResult(rows, mode) {
   return ["Got it, thanks!", "Tell me more.", "Sounds good."];
 }
 
-export default function ChatAssist({ chatId, messages, token, onPick }) {
+export default function ChatAssist({
+  chatId,
+  messages,
+  token,
+  onPick,
+  draft,
+  replaceDraft,
+}) {
   const [mode, setMode] = useState("");
   const [result, setResult] = useState(null);
   const [busy, setBusy] = useState(false);
   const [local, setLocal] = useState(false);
+  const [source, setSource] = useState("");
+  const [undo, setUndo] = useState(null);
+  const polish = mode === "polish";
   const rows = messages
     .filter(
       (m) =>
@@ -51,17 +61,54 @@ export default function ChatAssist({ chatId, messages, token, onPick }) {
   }
   function fallback() {
     setLocal(true);
+    if (polish) {
+      const words = {
+        pls: "please",
+        plz: "please",
+        thx: "thank you",
+        u: "you",
+        ur: "your",
+        tmrw: "tomorrow",
+        im: "I'm",
+        dont: "don't",
+        cant: "can't",
+        i: "I",
+      };
+      const clean = draft
+        .trim()
+        .split("\n")
+        .map((line) => {
+          if (/https?:|@|`/.test(line)) return line;
+          return line
+            .replace(/[ \t]+/g, " ")
+            .replace(
+              /\b(please|the|we|you|can|i|it|to|is|a)(?: +\1)+\b/gi,
+              "$1"
+            )
+            .replace(
+              /\b(pls|plz|thx|u|ur|tmrw|im|dont|cant|i)\b/gi,
+              (w) => words[w.toLowerCase()]
+            )
+            .replace(/^can you please\b/i, "Could you please")
+            .replace(/^[a-z]/, (c) => c.toUpperCase());
+        })
+        .join("\n");
+      setResult(clean);
+      return;
+    }
     setResult(localResult(rows, mode));
   }
   async function generate() {
+    setSource(draft);
     setBusy(true);
     try {
       const { data } = await axios.post(
         "/api/message/assist",
-        { chatId, mode, consent: true },
+        { chatId, mode, consent: true, draft: polish ? draft : undefined },
         { headers: { Authorization: "Bearer " + token }, timeout: 22000 }
       );
-      if (!data?.result) throw new Error();
+      if ((polish && typeof data?.result !== "string") || !data?.result)
+        throw new Error();
       setLocal(false);
       setResult(data.result);
     } catch {
@@ -87,6 +134,23 @@ export default function ChatAssist({ chatId, messages, token, onPick }) {
         >
           Smart replies
         </button>
+        <button
+          disabled={busy || !draft.trim()}
+          aria-pressed={polish}
+          onClick={() => choose("polish")}
+        >
+          Polish
+        </button>
+        {undo && draft === undo.after && !mode && (
+          <button
+            onClick={() => {
+              replaceDraft(undo.before);
+              setUndo(null);
+            }}
+          >
+            Undo
+          </button>
+        )}
         {mode && (
           <button
             disabled={busy}
@@ -101,6 +165,41 @@ export default function ChatAssist({ chatId, messages, token, onPick }) {
         <div role="status" className="assistBody">
           {busy ? (
             "Working…"
+          ) : polish ? (
+            result && source === draft ? (
+              <>
+                <small>
+                  {local
+                    ? "AI unavailable · Basic local cleanup only"
+                    : "Professional rewrite · Review before sending"}
+                </small>
+                <p>{result}</p>
+                {result !== draft && (
+                  <button
+                    onClick={() => {
+                      setUndo({ before: draft, after: result });
+                      replaceDraft(result);
+                      choose("");
+                    }}
+                  >
+                    Use rewrite
+                  </button>
+                )}
+                <button onClick={() => choose("")}>Keep original</button>
+              </>
+            ) : draft.length > 6000 ? (
+              "Please shorten your draft to 6,000 characters."
+            ) : (
+              <>
+                <p>
+                  Send only this draft to Groq to make it concise and
+                  professional? You’ll review it before sending.
+                </p>
+                <button disabled={!draft.trim()} onClick={generate}>
+                  Polish once
+                </button>
+              </>
+            )
           ) : result ? (
             <>
               <small>

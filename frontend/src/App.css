@@ -471,3 +471,4 @@
 .assistBody small{display:block;margin-bottom:5px}
 .assistBody button{margin:5px 5px 0 0}
 .assist button:disabled{opacity:.6}
+.assistBar{flex-wrap:wrap}.assistBar button{padding:6px 8px}.assistBar button[aria-label="Close assistant"]{margin-left:auto}
