@@ -31,7 +31,7 @@ app.use("/api/upload", require("./routes/uploadRoutes"));
 const appRoot = path.resolve();
 app.use(
   "/backend/uploads",
-  express.static(path.join(appRoot, "uploads"))
+  express.static(path.join(__dirname, "uploads"))
 );
 
 if (process.env.NODE_ENV === "production") {

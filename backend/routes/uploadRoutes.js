@@ -24,7 +24,7 @@ const storage = multer.diskStorage({
 });
 
 function checkFileType(file, cb) {
-    const filetypes = /jpg|jpeg|png|mp4|mkv|avi|mov|pdf|doc|docx|xls|xlsx|txt|zip|ppt|pptx/;
+    const filetypes = /^\.(jpg|jpeg|png|webp|gif|avif|mp4|mkv|avi|mov|pdf|doc|docx|xls|xlsx|txt|zip|ppt|pptx)$/;
     const extname = filetypes.test(path.extname(file.originalname).toLowerCase());
     const mimetype = true; // Simplified mimetype check as it can be tricky with all these types
 
@@ -43,7 +43,8 @@ const upload = multer({
 });
 
 router.post("/", upload.single("file"), (req, res) => {
-    res.send(`/${req.file.path.replace(/\\/g, "/")}`);
+    if (!req.file) return res.status(400).send("Missing attachment");
+    res.send("/backend/uploads/" + encodeURIComponent(req.file.filename));
 });
 
 module.exports = router;

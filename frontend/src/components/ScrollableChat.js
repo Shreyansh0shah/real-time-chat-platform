@@ -1,3 +1,4 @@
+import React from "react";
 import { Avatar } from "@chakra-ui/avatar";
 import { Tooltip } from "@chakra-ui/tooltip";
 import { Box, Text } from "@chakra-ui/layout";
@@ -12,17 +13,33 @@ import {
 } from "../config/ChatLogics";
 import { ChatState } from "../Context/ChatProvider";
 
+// Older messages contain absolute filesystem paths from the upload server.
+function getFileUrl(url) {
+  if (!url) return "";
+  if (/^https?:\/\//i.test(url)) return url;
+  const base = (process.env.REACT_APP_API_URL || "http://localhost:5001").replace(/\/+$/, "");
+  const stored = url.replace(/\\/g, "/").match(/\/uploads\/(file-\d+\.[a-z0-9]+)$/i);
+  return stored ? base + "/backend/uploads/" + stored[1] : base + "/" + url.replace(/^\/+/, "");
+}
+
+function ChatImage({ url }) {
+  const [failed, setFailed] = React.useState(false);
+  if (failed) return <button onClick={() => setFailed(false)}>Image unavailable · Retry</button>;
+  return (
+    <a href={url} target="_blank" rel="noopener noreferrer" style={{maxWidth:"100%"}}>
+      <img src={url} alt="Chat attachment"
+        crossOrigin={url.includes("/backend/uploads/") ? "anonymous" : undefined}
+        onError={() => setFailed(true)}
+        style={{width:"min(320px, 48vw)", maxWidth:"100%", maxHeight:"360px", objectFit:"contain", borderRadius:"10px"}} />
+    </a>
+  );
+}
+
 const ScrollableChat = ({ messages, searchTerm, searchTargetId }) => {
   const { user } = ChatState();
 
   const isImage = (fileType) => fileType === "image";
   const isVideo = (fileType) => fileType === "video";
-
-  const getFileUrl = (url) => {
-    if (!url) return "";
-    if (url.startsWith("http")) return url;
-    return `${process.env.REACT_APP_API_URL || "http://localhost:5001"}${url}`;
-  };
 
   const shouldShowDayDivider = (currentMessage, index) => {
     if (!currentMessage) return false;
@@ -101,11 +118,7 @@ const ScrollableChat = ({ messages, searchTerm, searchTargetId }) => {
                 >
                   {m.fileUrl ? (
                     isImage(m.fileType) ? (
-                      <img
-                        src={getFileUrl(m.fileUrl)}
-                        alt="attachment"
-                        style={{ maxWidth: "200px", borderRadius: "10px" }}
-                      />
+                      <ChatImage key={m.fileUrl} url={getFileUrl(m.fileUrl)} />
                     ) : isVideo(m.fileType) ? (
                       <video
                         src={getFileUrl(m.fileUrl)}

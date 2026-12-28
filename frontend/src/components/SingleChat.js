@@ -105,7 +105,7 @@ const SingleChat = ({ fetchAgain, setFetchAgain }) => {
           config
         );
         socket.emit("new message", data);
-        setMessages([...messages, data]);
+        setMessages(prev => [...prev, data]);
       } catch (error) {
         toast({
           title: "Error Occured!",
@@ -371,6 +371,7 @@ useEffect(() => {
                   id="file-input"
                   onChange={async (e) => {
                     const file = e.target.files[0];
+                    e.target.value = "";
                     if (!file) return;
 
                     const formData = new FormData();
@@ -414,7 +415,7 @@ useEffect(() => {
                       );
 
                       socket.emit("new message", data);
-                      setMessages([...messages, data]);
+                      setMessages(prev => [...prev, data]);
                       setLoading(false);
                     } catch (error) {
                       setLoading(false);
